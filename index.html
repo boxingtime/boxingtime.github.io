@@ -386,6 +386,31 @@ body{background:var(--bg)}
 .r-tip::before{content:"Conseil · ";font-weight:800}
 @media(max-height:520px) and (orientation:landscape){.r-tip{display:none}}
 body:not(:has(#run:not([hidden]))) .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+/* simplified editor + settings */
+.hero-dial{width:min(56vw,230px)}
+.hd-in b{font-size:clamp(44px,13vw,64px)}
+.steps li:nth-child(n+4){display:none}
+@media(min-width:900px){.hero-dial{width:280px}}
+details.adv{border-top:1px solid var(--line);margin:0 -16px;padding:0 16px}
+details.adv>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 0;cursor:pointer;min-height:56px}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv>summary span{flex:1;display:flex;flex-direction:column;line-height:1.25}
+details.adv>summary b{font:700 17px/1.2 var(--f)}details.adv>summary small{color:var(--mute);font-size:14px}
+details.adv>summary svg{width:20px;height:20px;color:var(--mute);transition:transform .2s;flex:none}
+details.adv[open]>summary svg{transform:rotate(180deg)}
+.adv-b{display:grid;gap:14px;padding-bottom:16px}
+details.grp{background:var(--panel);border:1px solid var(--line);border-radius:20px;margin-bottom:10px;overflow:hidden}
+details.grp>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:16px 18px;cursor:pointer;min-height:58px}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary b{font:700 21px/1.2 var(--fd)}
+details.grp>summary svg{width:22px;height:22px;color:var(--mute);transition:transform .2s}
+details.grp[open]>summary svg{transform:rotate(180deg)}
+details.grp>.set-g{padding:0 12px 12px}
+details.grp .xfer,details.grp .ios{margin:0;border:0;background:none;padding:4px 6px}
+.tst{margin:4px 0 0}
+.quick .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px;-webkit-overflow-scrolling:touch}
+.quick .chips::-webkit-scrollbar{display:none}
+.quick .chips .chip{flex:none}
 /* tabs */
 #home [data-pane]{display:none}
 #home[data-tab=home] [data-pane=home],#home[data-tab=seances] [data-pane=seances],#home[data-tab=progs] [data-pane=progs],#home[data-tab=stats] [data-pane=stats],#home[data-tab=reglages] [data-pane=reglages]{display:block}
@@ -436,31 +461,41 @@ body:not(:has(#run:not([hidden]))) .toast{bottom:calc(92px + env(safe-area-inset
 
  <section class="sec" id="settings" data-pane="reglages"><div class="wrap">
   <div class="sec-h"><h2>Réglages</h2></div>
-  <div class="set-g">
+  <details class="grp" open><summary><b>Sons et annonces</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="set-g">
+   <div class="lang"><b>Annonces de fin d'effort</b><div class="seg" role="group" aria-label="Niveau d'annonces"><button type="button" data-ann="0">Discrètes</button><button type="button" data-ann="1">Normales</button><button type="button" data-ann="2">Complètes</button></div><small id="o-ann-t"></small></div>
    <label class="sw"><input type="checkbox" id="o-voice"><span><b>Voix du coach</b><small>Rounds, repos, exercices et combinaisons</small></span><i></i></label>
+   <label class="sw"><input type="checkbox" id="o-beeps"><span><b>Bips 3, 2, 1</b><small>À la fin de chaque effort et de chaque repos</small></span><i></i></label>
+   <label class="sw"><input type="checkbox" id="o-five"><span><b>Annonce « 5 secondes »</b><small>Avant la fin de chaque effort et de chaque repos</small></span><i></i></label>
+   <label class="sw"><input type="checkbox" id="o-half"><span><b>Annonce de la mi-temps</b><small>À la moitié de chaque effort et de chaque repos (20 s et plus)</small></span><i></i></label>
+   <label class="sw"><input type="checkbox" id="o-clap"><span><b>Claquement d'alerte</b><small>Avant la fin du round (durée réglée dans chaque séquence)</small></span><i></i></label>
+   <label class="rng"><span><b>Volume</b><small id="o-vol-t">90 %</small></span><input type="range" id="o-vol" min="0" max="1" step="0.05"></label>
+   <p class="tst"><button class="btn" id="o-test">Tester les sons</button><span id="o-vstat"></span></p>
+  </div></details>
+  <details class="grp"><summary><b>Coach</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="set-g">
    <div class="lang"><b>Langue du coach</b><div class="seg" role="group" aria-label="Langue du coach"><button type="button" data-lang="fr">Français</button><button type="button" data-lang="en">English (US)</button></div><small>Les combinaisons suivent la numérotation américaine : 1 jab, 2 direct, 3 crochet avant…</small></div>
    <div class="lang"><b>Ta garde</b><div class="seg" role="group" aria-label="Ta garde"><button type="button" data-stance="o">Droitier</button><button type="button" data-stance="s">Gaucher</button></div><small>Les numéros ne changent pas : 1 reste le jab, avec la main avant. L'écran t'indique quelle main frappe, gauche ou droite.</small></div>
+  </div></details>
+  <details class="grp"><summary><b>Pendant la séance</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="set-g">
    <label class="sw"><input type="checkbox" id="o-mix"><span><b>Garder ma musique</b><small>Ta musique (Spotify, Apple Music…) continue, et les annonces et bips sont joués plus fort par-dessus. iOS 17 ou plus. Important : dans ce mode, iOS coupe les sons de l'app si le mode silencieux est activé ou si l'écran se verrouille. Coupe le mode silencieux et laisse l'écran allumé (l'app l'empêche de s'éteindre).</small></span><i></i></label>
    <label class="sw"><input type="checkbox" id="o-tips"><span><b>Conseils pendant le repos</b><small>Respiration, garde, récupération : un conseil s'affiche à chaque pause</small></span><i></i></label>
-   <label class="sw"><input type="checkbox" id="o-beeps"><span><b>Bips 3, 2, 1</b><small>À la fin de chaque effort et de chaque repos</small></span><i></i></label>
-   <label class="sw"><input type="checkbox" id="o-half"><span><b>Annonce de la mi-temps</b><small>À la moitié de chaque effort et de chaque repos (20 s et plus)</small></span><i></i></label>
-   <label class="sw"><input type="checkbox" id="o-five"><span><b>Annonce « 5 secondes »</b><small>Avant la fin de chaque effort et de chaque repos</small></span><i></i></label>
-   <label class="sw"><input type="checkbox" id="o-clap"><span><b>Claquement d'alerte</b><small>Avant la fin du round (durée réglée par séquence, 0 = aucune)</small></span><i></i></label>
+  </div></details>
+  <details class="grp"><summary><b>Affichage</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="set-g">
    <label class="sw"><input type="checkbox" id="o-progs"><span><b>Afficher les programmes</b><small>Plans sur plusieurs semaines</small></span><i></i></label>
    <label class="sw"><input type="checkbox" id="o-stats"><span><b>Afficher « Mon suivi »</b><small>Série de jours, temps de travail, calendrier. Tes séances restent enregistrées même si c'est masqué.</small></span><i></i></label>
-   <label class="rng"><span><b>Volume</b><small id="o-vol-t">90 %</small></span><input type="range" id="o-vol" min="0" max="1" step="0.05"></label>
-  </div>
-  <p><button class="btn" id="o-test">Tester les sons</button><span id="o-vstat"></span></p>
+  </div></details>
+  <details class="grp"><summary><b>Transférer mes séances</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="set-g">
   <div class="xfer">
-   <h3>Transférer mes séances</h3>
    <p>Pour passer tes séances entre la version Safari et l'app de l'écran d'accueil : copie-les ici, puis colle-les dans l'autre version.</p>
    <div class="badd"><button type="button" class="btn" id="x-copy">Copier mes séances</button><button type="button" class="btn" id="x-open">Coller des séances</button></div>
    <div id="x-box" hidden><textarea id="x-in" rows="4" placeholder="Colle ici le texte copié depuis l'autre version"></textarea><button type="button" class="btn red" id="x-go">Importer</button></div>
   </div>
+  </div></details>
+  <details class="grp"><summary><b>Sur iPhone</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="set-g">
   <div class="ios">
    <h3>App installée</h3>
    <p>Tes séances sont enregistrées sur ce téléphone. Pour récupérer celles de la version Safari, utilise « Transférer mes séances » juste en dessous. Si le son se coupe écran verrouillé, garde l'écran allumé ou utilise la version Safari.</p>
   </div>
+  </div></details>
  </div></section>
  <p class="foot" data-pane="reglages">Espace : pause · flèches : round précédent ou suivant</p>
  <nav class="tabbar" aria-label="Rubriques">
@@ -1293,7 +1328,7 @@ let L = { w: {}, pend: {}, del: {}, s: {}, sp: 0, h: {}, hp: {} };
 try { const j = JSON.parse(localStorage.getItem(LS)); if (j && typeof j === 'object') L = { w: j.w || {}, pend: j.pend || {}, del: j.del || {}, s: j.s || {}, sp: j.sp || 0, h: j.h || {}, hp: j.hp || {} }; } catch (e) {}
 for (const id in L.w) { try { L.w[id] = norm({ ...L.w[id], id }); } catch (e) { delete L.w[id]; } }
 const saveL = () => { try { localStorage.setItem(LS, JSON.stringify(L)); } catch (e) {} };
-const S = { voice: true, beeps: true, clap: true, half: true, five: true, stats: true, progs: true, mix: false, tips: true, vol: 0.9, lang: 'fr', sel: null, stance: 'o', prog: null, ...L.s };
+const S = { voice: true, beeps: true, clap: false, half: false, five: true, stats: true, progs: true, mix: false, tips: true, vol: 0.9, lang: 'fr', sel: null, stance: 'o', prog: null, ...L.s };
 if (S.stance !== 's') S.stance = 'o';
 const normH = e => ({ id: String(e.id), at: +e.at || 0, wid: String(e.wid || ''), name: String(e.name || 'Séance').slice(0, 80), dur: Math.max(0, Math.round(+e.dur || 0)), work: Math.max(0, Math.round(+e.work || 0)), rounds: Math.max(0, Math.round(+e.rounds || 0)), combos: Math.max(0, Math.round(+e.combos || 0)), full: !!e.full });
 for (const id in L.h) { try { L.h[id] = normH({ ...L.h[id], id }); } catch (e) { delete L.h[id]; } }
@@ -1521,6 +1556,9 @@ function renderSettings() {
   $('o-vol').value = S.vol; $('o-vol-t').textContent = Math.round(S.vol * 100) + ' %';
   for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', b.dataset.lang === S.lang);
   for (const b of document.querySelectorAll('[data-stance]')) b.setAttribute('aria-pressed', b.dataset.stance === S.stance);
+  const an = ANN.findIndex(a => a.every((v, j) => S[ANNK[j]] === v));
+  for (const b of document.querySelectorAll('[data-ann]')) b.setAttribute('aria-pressed', +b.dataset.ann === an);
+  $('o-ann-t').textContent = an < 0 ? 'Réglage personnalisé ci-dessous.' : ['Seulement les bips 3, 2, 1.', '« Cinq secondes » puis bips 3, 2, 1.', 'Mi-temps, claquement d\'alerte, « cinq secondes » et bips.'][an];
 }
 
 $('home').addEventListener('click', e => {
@@ -1540,6 +1578,7 @@ $('home').addEventListener('click', e => {
     if (d.qp) { const v = QP[+d.qp]; if (v) { S.quick = { ...quick(), ...v[1] }; pushSettings(); renderQuick(); } return; }
     if ('qgo' in d) { startRun(quickW()); return; }
     if ('qsave' in d) { const w = quickW(); const c = { ...w, id: uid(), created: Date.now(), name: w.name.replace('Timer rapide · ', '') + ' ' + w.seqs[0].rounds + ' × ' + fmt(w.seqs[0].work) }; putWorkout(c); setSel(c.id); renderHome(); toast('Ajoutée à Mes séances (onglet Séances)'); return; }
+    if (d.ann) { ANN[+d.ann].forEach((v, j) => S[ANNK[j]] = v); pushSettings(); renderSettings(); return; }
     if (d.stance) { S.stance = d.stance; pushSettings(); renderSettings(); return; }
     if ('hmore' in d) { hLimit += 20; renderStats(); return; }
     if (d.pw) { const ps = progState(); if (ps) { pWeek = clamp((pWeek || (ps.next ? ps.next.w : ps.pr.weeks)) + +d.pw, 1, ps.pr.weeks); renderProgs(); } return; }
@@ -1573,7 +1612,7 @@ $('home').addEventListener('click', e => {
   const c = e.target.closest('.card');
   if (c && c.dataset.sel) { setSel(c.dataset.sel); setTab('home'); renderHome(); window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
 });
-for (const k of ['voice', 'beeps', 'clap', 'half', 'five', 'stats', 'progs', 'mix', 'tips']) $('o-' + k).addEventListener('change', e => { S[k] = e.target.checked; pushSettings(); if (k === 'stats' || k === 'progs') renderHome(); if (k === 'mix') { audioMode(); if (S.mix && !hasAS) toast('Ton iPhone doit être sous iOS 17 ou plus récent pour garder la musique', 4000); } });
+for (const k of ['voice', 'beeps', 'clap', 'half', 'five', 'stats', 'progs', 'mix', 'tips']) $('o-' + k).addEventListener('change', e => { S[k] = e.target.checked; pushSettings(); renderSettings(); if (k === 'stats' || k === 'progs') renderHome(); if (k === 'mix') { audioMode(); if (S.mix && !hasAS) toast('Ton iPhone doit être sous iOS 17 ou plus récent pour garder la musique', 4000); } });
 $('o-vol').addEventListener('input', e => { S.vol = +e.target.value; $('o-vol-t').textContent = Math.round(S.vol * 100) + ' %'; });
 $('o-vol').addEventListener('change', () => pushSettings());
 
@@ -1597,6 +1636,7 @@ const TIPS = ['Respire par le nez, expire longuement par la bouche.', 'Bois une 
   'Au prochain round : mains hautes, menton baissé.', 'Le jab ouvre tout : commence par lui.', 'Reste sur l\'avant des pieds, jamais à plat.', 'Expire à chaque coup que tu donnes.',
   'Ramène toujours ta main au visage après la frappe.', 'Visualise ta prochaine combinaison.', 'Garde le rythme de ta respiration, ne la bloque pas.', 'Termine tes attaques par une défense ou un déplacement.',
   'Tourne autour de ton adversaire plutôt que de reculer en ligne droite.', 'Plie légèrement les genoux, reste mobile.', 'Récupère debout, en marchant, pas assis.', 'Tête froide : précision avant puissance.'];
+const ANNK = ['beeps', 'five', 'half', 'clap'], ANN = [[true, false, false, false], [true, true, false, false], [true, true, true, true]];
 const TABS = ['home', 'seances', 'progs', 'stats', 'reglages'];
 let tab = 'home'; try { const t = localStorage.getItem('boxe-tab'); if (TABS.includes(t)) tab = t; } catch (e) {}
 function setTab(t, keep) {
@@ -1631,6 +1671,15 @@ function blocksHTML(s) {
   </div>`).join('');
 }
 function everyOn(s) { const on = !!(s.coach || s.dist), ev = $('s-' + s.id + '-every').closest('.tf'); ev.classList.toggle('off', !on); ev.querySelectorAll('input,button').forEach(x => x.disabled = !on); }
+const ADV = { coach: 'Coach et combinaisons', ex: 'Exercices annoncés', more: 'Options avancées' };
+function advSum(s, k) {
+  if (k === 'coach') { const a = []; if (s.coach) a.push('Coach ' + LEVELS[s.coach].toLowerCase()); if (s.def) a.push('défense'); if (s.dist) a.push('distance'); if (s.cmine && myCombos(s).length) a.push('mes combinaisons'); return a.join(' · ') || 'Désactivé'; }
+  if (k === 'ex') return s.cues.length ? plural(s.cues.length, 'exercice') + (s.shuffle ? ' · ordre aléatoire' : '') : 'Aucun';
+  const a = []; if (s.warn) a.push('alerte ' + s.warn + ' s'); if (s.after) a.push('repos après ' + fmt(s.after)); if (s.custom) a.push('durées par round'); if (s.burst) a.push(plural(s.burst, 'accélération'));
+  return a.join(' · ') || 'Aucune';
+}
+const advOpen = (s, k) => `<details class="adv" data-adv="${k}"${D.adv && D.adv[s.id + ':' + k] ? ' open' : ''}><summary><span><b>${ADV[k]}</b><small id="s-${esc(s.id)}-adv-${k}">${esc(advSum(s, k))}</small></span>${I.down}</summary><div class="adv-b">`;
+function refreshAdv() { if (!D) return; for (const s of D.w.seqs) for (const k in ADV) { const el = $('s-' + s.id + '-adv-' + k); if (el) el.textContent = advSum(s, k); } }
 const myErr = s => { const bad = s.my.filter(l => !parseCombo(l)); return bad.length ? 'Pas compris : ' + bad.slice(0, 3).join(', ') + (bad.length > 3 ? '…' : '') + '. Utilise les chiffres 1 à 6 et les lettres de la légende.' : ''; };
 function seqHTML(s, i, n) {
   const p = 's-' + esc(s.id) + '-', last = i === n - 1, lib = CAT.ex.filter(e => e.t === s.type);
@@ -1648,25 +1697,14 @@ function seqHTML(s, i, n) {
    <div class="badd"><button type="button" class="btn" data-badd="work">${I.plus}Effort</button><button type="button" class="btn" data-badd="rest">${I.plus}Pause</button></div>
    <div class="sgrid">
     <div class="sf"><span>Répéter la suite</span>${tf('repeat', s.repeat, p + 'repeat', 'Nombre de tours')}</div>
-    <div class="sf"><span>Alerte fin d'effort</span>${tf('warn', s.warn, p + 'warn', 'Alerte fin d\'effort')}</div>
-    <div class="sf"><span>Repos après la séquence${last ? ' <small>(dernière)</small>' : ''}</span>${tf('after', s.after, p + 'after', 'Repos après la séquence', last)}</div>
    </div>` : `
    <div class="sgrid">
     <div class="sf"><span>Rounds</span>${tf('rounds', s.rounds, p + 'rounds', 'Rounds')}</div>
     <div class="sf"><span>Travail</span>${tf('work', s.work, p + 'work', 'Travail', !!s.custom)}</div>
     <div class="sf"><span>Repos entre rounds</span>${tf('rest', s.rest, p + 'rest', 'Repos entre rounds', !!s.custom)}</div>
-    <div class="sf"><span>Alerte fin de round</span>${tf('warn', s.warn, p + 'warn', 'Alerte fin de round')}</div>
-    <div class="sf"><span>Repos après la séquence${last ? ' <small>(dernière)</small>' : ''}</span>${tf('after', s.after, p + 'after', 'Repos après la séquence', last)}</div>
-   </div>
-   <label class="sw sm"><input type="checkbox" class="seq-custom" id="${p}custom"${s.custom ? ' checked' : ''}><span><b>Durées différentes par round</b><small>Pyramide, rounds courts puis longs…</small></span><i></i></label>
-   <div class="custom" id="${p}cbox">${customHTML(s)}</div>`}
-   <div class="coach burst">
-    <div class="sf"><span>Accélérations surprises <small>(dans les efforts de 30 s et plus)</small></span>
-     <div class="seg" role="group" aria-label="Accélérations par effort">${['Aucune', '1 par effort', '2', '3'].map((l, k) => `<button type="button" data-burst="${k}" aria-pressed="${s.burst === k}">${l}</button>`).join('')}</div></div>
-    <div class="sf"><span>Durée d'une accélération</span>${tf('bdur', s.bdur, p + 'bdur', 'Durée d\'une accélération', !s.burst)}</div>
-    <p class="legend">Bip aigu et « À fond ! » à un moment imprévisible, puis « Relâche » : l'écran passe en orange pendant l'accélération.</p>
-   </div>
-   ${s.type === 'boxe' ? `<div class="coach">
+   </div>`}
+   ${s.type === 'boxe' ? `${advOpen(s, 'coach')}<div class="coach">
+
      <div class="sf"><span>Coach : combinaisons annoncées au hasard</span>
       <div class="seg" role="group" aria-label="Niveau du coach">${LEVELS.map((l, k) => `<button type="button" data-coach="${k}" aria-pressed="${s.coach === k}">${l}</button>`).join('')}</div></div>
      <div class="sf"><span>Une combinaison toutes les ~</span>${tf('every', s.every, p + 'every', 'Fréquence des combinaisons', !s.coach && !s.dist)}</div>
@@ -1682,10 +1720,26 @@ function seqHTML(s, i, n) {
      <p class="legend err" id="${p}myerr"${myErr(s) ? '' : ' hidden'}>${esc(myErr(s))}</p>
      <div class="sf"><span>Combinaisons annoncées</span>
       <div class="seg" role="group" aria-label="Quelles combinaisons">${['Au hasard', 'Les deux', 'Que les miennes'].map((l, k) => `<button type="button" data-cmine="${k}" aria-pressed="${s.cmine === k}">${l}</button>`).join('')}</div></div>
-    </div>` : ''}
+    </div></div></details>` : ''}
+   ${advOpen(s, 'ex')}
    <label class="sf"><span>Consignes ou exercices par round <small>(un par ligne)</small></span><textarea id="${p}cues" class="seq-cues" rows="3" placeholder="Un exercice par ligne">${esc(s.cues.join('\n'))}</textarea></label>
    ${lib.length ? `<div class="chips pick" aria-label="Ajouter un exercice">${lib.map(e => `<button type="button" class="chip" data-ex="${e.id}">+ ${esc(e.fr)}</button>`).join('')}</div>` : ''}
    <label class="sw sm"><input type="checkbox" class="seq-shuffle" id="${p}shuffle"${s.shuffle ? ' checked' : ''}><span><b>Ordre aléatoire</b><small>Les exercices sont tirés au hasard à chaque séance</small></span><i></i></label>
+   </div></details>
+   ${advOpen(s, 'more')}
+   <div class="sgrid">
+    <div class="sf"><span>Alerte avant la fin ${s.mode === 'free' ? 'de l\'effort' : 'du round'}</span>${tf('warn', s.warn, p + 'warn', 'Alerte avant la fin')}</div>
+    <div class="sf"><span>Repos après la séquence${last ? ' <small>(dernière)</small>' : ''}</span>${tf('after', s.after, p + 'after', 'Repos après la séquence', last)}</div>
+   </div>
+   ${s.mode === 'free' ? '' : `<label class="sw sm"><input type="checkbox" class="seq-custom" id="${p}custom"${s.custom ? ' checked' : ''}><span><b>Durées différentes par round</b><small>Pyramide, rounds courts puis longs…</small></span><i></i></label>
+   <div class="custom" id="${p}cbox">${customHTML(s)}</div>`}
+   <div class="coach burst">
+    <div class="sf"><span>Accélérations surprises <small>(dans les efforts de 30 s et plus)</small></span>
+     <div class="seg" role="group" aria-label="Accélérations par effort">${['Aucune', '1 par effort', '2', '3'].map((l, k) => `<button type="button" data-burst="${k}" aria-pressed="${s.burst === k}">${l}</button>`).join('')}</div></div>
+    <div class="sf"><span>Durée d'une accélération</span>${tf('bdur', s.bdur, p + 'bdur', 'Durée d\'une accélération', !s.burst)}</div>
+    <p class="legend">Bip aigu et « À fond ! » à un moment imprévisible, puis « Relâche » : l'écran passe en orange pendant l'accélération.</p>
+   </div>
+   </div></details>
    <div class="seq-f">
     <button class="ib" data-act="up" aria-label="Monter" title="Monter"${i === 0 ? ' disabled' : ''}>${I.up}</button>
     <button class="ib" data-act="down" aria-label="Descendre" title="Descendre"${last ? ' disabled' : ''}>${I.down}</button>
@@ -1693,7 +1747,7 @@ function seqHTML(s, i, n) {
     <button class="ib" data-act="del" aria-label="Supprimer la séquence" title="Supprimer"${n === 1 ? ' disabled' : ''}>${I.trash}</button>
    </div></div></div>`;
 }
-function openEditor(w, isNew) { D = { w: norm(clone(w)), isNew, dirty: false, open: {} }; if (D.w.seqs[0] && (isNew || D.w.seqs.length === 1)) D.open[D.w.seqs[0].id] = 1; show('edit'); renderEditor(); window.scrollTo(0, 0); }
+function openEditor(w, isNew) { D = { w: norm(clone(w)), isNew, dirty: false, open: {}, adv: {} }; if (D.w.seqs[0] && (isNew || D.w.seqs.length === 1)) D.open[D.w.seqs[0].id] = 1; show('edit'); renderEditor(); window.scrollTo(0, 0); }
 function renderEditor() {
   $('edit').innerHTML = `<div class="ebar"><div class="wrap"><button class="btn" id="e-cancel">Annuler</button><h2>${D.isNew ? 'Nouvelle séance' : 'Modifier la séance'}</h2><button class="btn red" id="e-save">Enregistrer</button></div></div>
   <div class="wrap ewrap">
@@ -1850,6 +1904,8 @@ $('edit').addEventListener('change', e => {
   const k = box.dataset.k;
   setVal(box, isCount(k) ? (parseInt(el.value, 10) || 1) : k === 'every' ? (parseInt(el.value, 10) || 7) : parseT(el.value));
 });
+$('edit').addEventListener('toggle', e => { const dt = e.target; if (!D || !dt.matches || !dt.matches('details.adv')) return; const s = seqOf(dt); if (s) { D.adv = D.adv || {}; D.adv[s.id + ':' + dt.dataset.adv] = dt.open ? 1 : 0; } }, true);
+for (const ev of ['click', 'input', 'change']) $('edit').addEventListener(ev, () => setTimeout(refreshAdv, 0));
 $('edit').addEventListener('focusin', e => { if (e.target.closest('.tf') && e.target.tagName === 'INPUT') setTimeout(() => { try { e.target.setSelectionRange(0, 99); } catch (x) { e.target.select(); } }, 0); });
 function saveEditor() {
   const w = D.w;
@@ -2176,7 +2232,7 @@ function start(d) {
   d = d || {};
   if (!S.welcomed && !mine().length && !Object.keys(L.h).length) { $('welcome').hidden = false; renderWelcome(); }
   renderSettings();
-  if (d.draft && d.draft.w) { D = { w: norm(d.draft.w), isNew: !!d.draft.isNew, dirty: !!d.draft.dirty, open: d.draft.open || {} }; show('edit'); renderEditor(); }
+  if (d.draft && d.draft.w) { D = { w: norm(d.draft.w), isNew: !!d.draft.isNew, dirty: !!d.draft.dirty, open: d.draft.open || {}, adv: d.draft.adv || {} }; show('edit'); renderEditor(); }
   renderHome();
   loadVoice().then(() => { if (d.run && d.run.w && !R) { try { startRun(norm(d.run.w), +d.run.ct || 0.001); } catch (e) { closeRun(); } } });
   connect();
