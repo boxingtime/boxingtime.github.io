@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Timer de boxe</title>
+<title>BoxingTime</title>
 <meta name="claude:search" content="Un minuteur de rounds pour la boxe et les sports de combat : on compose des séances faites de plusieurs séquences (corde, shadow, sac, pattes d'ours, gainage), chacune avec son nombre de rounds, ses temps de travail et de repos et ses consignes par round. Pendant la séance l'écran passe en rouge au travail, en bleu au repos et en or dans les dernières secondes, avec gong, claquement d'alerte, bips et voix, joués en piste audio pour continuer écran verrouillé. Aussi appelé boxing timer, interval timer, chrono de rounds ou minuteur HIIT.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<meta name="apple-mobile-web-app-title" content="Timer boxe">
+<meta name="apple-mobile-web-app-title" content="BoxingTime">
 <meta name="theme-color" content="#0f0e12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -372,6 +372,20 @@ body{background:var(--bg)}
 .q-st .ib[data-qd="-1"]{grid-area:m}.q-st .ib[data-qd="1"]{grid-area:p}
 .q-st .ib svg{width:20px;height:20px}
 .r-log{text-align:center;margin:4px 0 18px;font-weight:600;opacity:.85}
+/* welcome, last, tips */
+.welcome{position:fixed;inset:0;z-index:60;background:rgba(8,8,10,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;padding:20px;overflow:auto}
+.wl-b{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:24px 20px;max-width:440px;width:100%;display:grid;gap:14px}
+.wl-b h2{font:800 32px/1.05 var(--fd);margin:0}.wl-b p{margin:0;color:var(--mute)}
+.wl-b .btn-start{justify-self:stretch;justify-content:center}
+.last-b{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px 16px;color:inherit;font:inherit;min-height:64px}
+.last-b>svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor}
+.last-b>svg:first-child{color:var(--gold)}.last-b>svg:last-child{color:var(--red)}
+.last-b span{flex:1;display:flex;flex-direction:column;gap:2px}.last-b b{font:700 18px/1.2 var(--fd)}.last-b small{color:var(--mute);font-size:14px}
+#home .sec:has(#last[hidden]){display:none!important}
+.r-tip{text-align:center;font:600 clamp(15px,4vw,20px)/1.35 var(--f);opacity:.9;max-width:34ch;margin:0 auto 8px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.r-tip::before{content:"Conseil · ";font-weight:800}
+@media(max-height:520px) and (orientation:landscape){.r-tip{display:none}}
+body:not(:has(#run:not([hidden]))) .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 /* tabs */
 #home [data-pane]{display:none}
 #home[data-tab=home] [data-pane=home],#home[data-tab=seances] [data-pane=seances],#home[data-tab=progs] [data-pane=progs],#home[data-tab=stats] [data-pane=stats],#home[data-tab=reglages] [data-pane=reglages]{display:block}
@@ -390,9 +404,10 @@ body{background:var(--bg)}
 <body>
 
 <div id="home" data-tab="home">
- <header class="top"><div class="wrap"><div class="brand"><span class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Timer de boxe</div><div class="sync" id="sync" data-s="local">Enregistré sur cet appareil</div></div></header>
+ <header class="top"><div class="wrap"><div class="brand"><span class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>BoxingTime</div><div class="sync" id="sync" data-s="local">Enregistré sur cet appareil</div></div></header>
  <section class="hero" data-pane="home"><div class="wrap hero-in" id="hero"></div></section>
 
+ <section class="sec" data-pane="home"><div class="wrap"><div id="last" hidden></div></div></section>
  <section class="sec" data-pane="home"><div class="wrap">
   <div class="sec-h"><h2>Timer rapide</h2></div>
   <div class="quick" id="quick"></div>
@@ -425,6 +440,8 @@ body{background:var(--bg)}
    <label class="sw"><input type="checkbox" id="o-voice"><span><b>Voix du coach</b><small>Rounds, repos, exercices et combinaisons</small></span><i></i></label>
    <div class="lang"><b>Langue du coach</b><div class="seg" role="group" aria-label="Langue du coach"><button type="button" data-lang="fr">Français</button><button type="button" data-lang="en">English (US)</button></div><small>Les combinaisons suivent la numérotation américaine : 1 jab, 2 direct, 3 crochet avant…</small></div>
    <div class="lang"><b>Ta garde</b><div class="seg" role="group" aria-label="Ta garde"><button type="button" data-stance="o">Droitier</button><button type="button" data-stance="s">Gaucher</button></div><small>Les numéros ne changent pas : 1 reste le jab, avec la main avant. L'écran t'indique quelle main frappe, gauche ou droite.</small></div>
+   <label class="sw"><input type="checkbox" id="o-mix"><span><b>Garder ma musique</b><small>Ta musique (Spotify, Apple Music…) continue pendant la séance, avec les annonces par-dessus. iOS 17 ou plus. À tester chez toi : dans ce mode, iOS peut couper les sons quand l'écran est verrouillé ou en mode silencieux. Si c'est le cas, désactive-le.</small></span><i></i></label>
+   <label class="sw"><input type="checkbox" id="o-tips"><span><b>Conseils pendant le repos</b><small>Respiration, garde, récupération : un conseil s'affiche à chaque pause</small></span><i></i></label>
    <label class="sw"><input type="checkbox" id="o-beeps"><span><b>Bips 3, 2, 1</b><small>À la fin de chaque effort et de chaque repos</small></span><i></i></label>
    <label class="sw"><input type="checkbox" id="o-half"><span><b>Annonce de la mi-temps</b><small>À la moitié de chaque effort et de chaque repos (20 s et plus)</small></span><i></i></label>
    <label class="sw"><input type="checkbox" id="o-five"><span><b>Annonce « 5 secondes »</b><small>Avant la fin de chaque effort et de chaque repos</small></span><i></i></label>
@@ -468,6 +485,7 @@ body{background:var(--bg)}
  </div>
  <div class="r-bar" id="r-bar" aria-hidden="true"></div>
  <div class="r-next" id="r-next"></div>
+ <div class="r-tip" id="r-tip" hidden></div>
  <div class="r-ctl" id="r-ctl"><button id="r-prev" aria-label="Revenir en arrière"></button><button id="r-play" class="r-play" aria-label="Pause"></button><button id="r-skip" aria-label="Passer à la suite"></button></div>
  <div class="r-done" id="r-done" hidden>
   <h2>Séance terminée</h2>
@@ -477,6 +495,17 @@ body{background:var(--bg)}
  </div>
 </div>
 
+<div id="welcome" class="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="wl-t">
+ <div class="wl-b">
+  <h2 id="wl-t">Bienvenue sur BoxingTime</h2>
+  <p>Ton timer de boxe : rounds, cardio, renfo, coach qui annonce les combinaisons. Deux réglages pour commencer :</p>
+  <div class="lang"><b>Ta garde</b><div class="seg" role="group" aria-label="Ta garde"><button type="button" data-wstance="o">Droitier</button><button type="button" data-wstance="s">Gaucher</button></div></div>
+  <div class="lang"><b>Langue du coach</b><div class="seg" role="group" aria-label="Langue du coach"><button type="button" data-wlang="fr">Français</button><button type="button" data-wlang="en">English (US)</button></div></div>
+  <button type="button" class="btn" id="wl-test">Tester les sons</button>
+  <p class="note">Monte le volume. Le son continue même écran verrouillé.</p>
+  <button type="button" class="btn-start" id="wl-go">C'est parti</button>
+ </div>
+</div>
 <div id="dlg" class="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><div class="dlg-b"><p id="dlg-t"></p><div class="dlg-a"><button class="btn" id="dlg-no">Annuler</button><button class="btn red" id="dlg-ok">OK</button></div></div></div>
 <div id="toast" class="toast" hidden role="status"></div>
 
@@ -1018,7 +1047,7 @@ const I = {
   prev: svg('M5 5h2.6v14H5zM20 5v14L9.2 12z', 1), next: svg('M16.4 5H19v14h-2.6zM4 5v14l10.8-7z', 1),
   close: svg('M6 6l12 12M18 6L6 18'), edit: svg('M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4'),
   copy: svg('M9 9h11v11H9zM15 9V4H4v11h5'), trash: svg('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'),
-  up: svg('M6 15l6-6 6 6'), down: svg('M6 9l6 6 6-6'), left: svg('M15 6l-6 6 6 6'), right: svg('M9 6l6 6-6 6'), plus: svg('M12 5v14M5 12h14'), minus: svg('M5 12h14')
+  redo: svg('M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5'), up: svg('M6 15l6-6 6 6'), down: svg('M6 9l6 6 6-6'), left: svg('M15 6l-6 6 6 6'), right: svg('M9 6l6 6-6 6'), plus: svg('M12 5v14M5 12h14'), minus: svg('M5 12h14')
 };
 $('r-close').innerHTML = I.close; $('r-prev').innerHTML = I.prev; $('r-skip').innerHTML = I.next; $('r-play').innerHTML = I.pause;
 
@@ -1264,7 +1293,7 @@ let L = { w: {}, pend: {}, del: {}, s: {}, sp: 0, h: {}, hp: {} };
 try { const j = JSON.parse(localStorage.getItem(LS)); if (j && typeof j === 'object') L = { w: j.w || {}, pend: j.pend || {}, del: j.del || {}, s: j.s || {}, sp: j.sp || 0, h: j.h || {}, hp: j.hp || {} }; } catch (e) {}
 for (const id in L.w) { try { L.w[id] = norm({ ...L.w[id], id }); } catch (e) { delete L.w[id]; } }
 const saveL = () => { try { localStorage.setItem(LS, JSON.stringify(L)); } catch (e) {} };
-const S = { voice: true, beeps: true, clap: true, half: true, five: true, stats: true, progs: true, vol: 0.9, lang: 'fr', sel: null, stance: 'o', prog: null, ...L.s };
+const S = { voice: true, beeps: true, clap: true, half: true, five: true, stats: true, progs: true, mix: false, tips: true, vol: 0.9, lang: 'fr', sel: null, stance: 'o', prog: null, ...L.s };
 if (S.stance !== 's') S.stance = 'o';
 const normH = e => ({ id: String(e.id), at: +e.at || 0, wid: String(e.wid || ''), name: String(e.name || 'Séance').slice(0, 80), dur: Math.max(0, Math.round(+e.dur || 0)), work: Math.max(0, Math.round(+e.work || 0)), rounds: Math.max(0, Math.round(+e.rounds || 0)), combos: Math.max(0, Math.round(+e.combos || 0)), full: !!e.full });
 for (const id in L.h) { try { L.h[id] = normH({ ...L.h[id], id }); } catch (e) { delete L.h[id]; } }
@@ -1348,7 +1377,7 @@ async function connect() {
   DB.sref.onSnapshot(snap => {
     if (!snap.exists || L.sp || Date.now() - sDirty < 3000) return;
     const d = snap.data() || {};
-    for (const k of ['voice', 'beeps', 'clap', 'half', 'five', 'stats', 'progs']) if (typeof d[k] === 'boolean') S[k] = d[k];
+    for (const k of ['voice', 'beeps', 'clap', 'half', 'five', 'stats', 'progs', 'mix', 'tips', 'welcomed']) if (typeof d[k] === 'boolean') S[k] = d[k];
     if (d.quick && typeof d.quick === 'object') S.quick = d.quick;
     if (typeof d.vol === 'number') S.vol = clamp(d.vol, 0, 1);
     if (d.lang === 'fr' || d.lang === 'en') { if (d.lang !== S.lang) { S.lang = d.lang; loadVoice(); } }
@@ -1399,7 +1428,7 @@ function renderHome() {
     : `<div class="empty"><p>Pas encore de séance à toi. Crée-la de zéro, ou copie un modèle ci-dessous pour l'adapter.</p><button class="btn red" data-new>${I.plus}Nouvelle séance</button></div>`;
   $('tpl').innerHTML = `<div class="cards">${T.map(w => cardHTML(w, true, sel.id)).join('')}</div>`;
   setTab(tab, true);
-  renderStats(); renderProgs(); renderQuick();
+  renderStats(); renderProgs(); renderQuick(); renderLast();
 }
 const day0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d; };
 const dkey = t => { const d = new Date(t); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
@@ -1439,6 +1468,9 @@ function renderStats() {
    </div>`;
 }
 const QD = { type: 'boxe', rounds: 3, work: 180, rest: 60 };
+const QP = [['Boxe 3 × 3:00', { type: 'boxe', rounds: 3, work: 180, rest: 60 }], ['Boxe 5 × 2:00', { type: 'boxe', rounds: 5, work: 120, rest: 45 }], ['Pro 12 × 3:00', { type: 'boxe', rounds: 12, work: 180, rest: 60 }],
+  ['Tabata 8 × 0:20', { type: 'cardio', rounds: 8, work: 20, rest: 10 }], ['HIIT 10 × 0:40', { type: 'cardio', rounds: 10, work: 40, rest: 20 }], ['EMOM 10 × 1:00', { type: 'renfo', rounds: 10, work: 60, rest: 0 }],
+  ['Explo 6 × 0:20', { type: 'explo', rounds: 6, work: 20, rest: 40 }], ['Étirements 5 × 1:00', { type: 'recup', rounds: 5, work: 60, rest: 10 }]];
 const quick = () => { const q = { ...QD, ...(S.quick || {}) }; q.type = TY[q.type] ? q.type : 'boxe'; q.rounds = clamp(Math.round(+q.rounds || 1), 1, 99); q.work = clamp(Math.round(+q.work || 5), 5, 5999); q.rest = clamp(Math.round(+q.rest || 0), 0, 5999); return q; };
 function quickW() {
   const q = quick(), lib = CAT.ex.filter(e => e.t === q.type).map(e => e.fr);
@@ -1448,10 +1480,19 @@ function quickW() {
 function renderQuick() {
   const q = quick(), P = build(quickW()).P;
   const st = (k, label, v) => `<div class="q-f"><span>${label}</span><div class="q-st"><button type="button" class="ib" data-qk="${k}" data-qd="-1" aria-label="${label} : moins">${I.minus}</button><b>${k === 'rounds' ? v : fmt(v)}</b><button type="button" class="ib" data-qk="${k}" data-qd="1" aria-label="${label} : plus">${I.plus}</button></div></div>`;
-  $('quick').innerHTML = `<div class="chips" role="group" aria-label="Type d'exercice">${TYPES.map(t => `<button type="button" class="chip" data-qtype="${t.id}" aria-pressed="${q.type === t.id}"><i class="td" data-t="${t.id}"></i>${t.fr}</button>`).join('')}</div>
+  $('quick').innerHTML = `<div class="chips pick" role="group" aria-label="Formats tout prêts">${QP.map(([l, v], k) => `<button type="button" class="chip" data-qp="${k}" aria-pressed="${v.type === q.type && v.rounds === q.rounds && v.work === q.work && v.rest === q.rest}">${l}</button>`).join('')}</div>
+   <div class="chips" role="group" aria-label="Type d'exercice">${TYPES.map(t => `<button type="button" class="chip" data-qtype="${t.id}" aria-pressed="${q.type === t.id}"><i class="td" data-t="${t.id}"></i>${t.fr}</button>`).join('')}</div>
    <div class="q-row">${st('rounds', 'Rounds', q.rounds)}${st('work', 'Travail', q.work)}${st('rest', 'Repos', q.rest)}</div>
    <p class="note">${q.type === 'boxe' ? 'Rounds de boxe avec gong, annonces et bips.' : 'Un exercice différent de type ' + TY[q.type].fr.toLowerCase() + ' est annoncé à chaque round.'}</p>
    <div class="card-a"><button class="btn red" data-qgo>${I.play}Démarrer · ${fmt(total(P))}</button><button class="btn" data-qsave>Enregistrer comme séance</button></div>`;
+}
+let LAST = null; try { LAST = JSON.parse(localStorage.getItem('boxe-last')); if (LAST && LAST.w) LAST.w = norm(LAST.w); else LAST = null; } catch (e) { LAST = null; }
+function saveLast(w) { LAST = { w: clone(w), at: Date.now() }; try { localStorage.setItem('boxe-last', JSON.stringify(LAST)); } catch (e) {} }
+function renderLast() {
+  const el = $('last'); if (!LAST) { el.hidden = true; return; }
+  const w = find(LAST.w.id) || LAST.w, d = new Date(LAST.at).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  el.hidden = false;
+  el.innerHTML = `<button type="button" class="last-b" data-again>${I.redo}<span><b>Refaire ma dernière séance</b><small>${esc(w.name)} · ${fmt(total(build(w).P))} · ${esc(d)}</small></span>${I.play}</button>`;
 }
 let pWeek = null;
 function progState() {
@@ -1476,7 +1517,7 @@ function renderProgs() {
   $('progs').innerHTML = out;
 }
 function renderSettings() {
-  $('o-voice').checked = S.voice; $('o-beeps').checked = S.beeps; $('o-clap').checked = S.clap; $('o-half').checked = S.half; $('o-five').checked = S.five; $('o-stats').checked = S.stats; $('o-progs').checked = S.progs;
+  $('o-voice').checked = S.voice; $('o-beeps').checked = S.beeps; $('o-clap').checked = S.clap; $('o-half').checked = S.half; $('o-five').checked = S.five; $('o-stats').checked = S.stats; $('o-progs').checked = S.progs; $('o-mix').checked = S.mix; $('o-tips').checked = S.tips;
   $('o-vol').value = S.vol; $('o-vol-t').textContent = Math.round(S.vol * 100) + ' %';
   for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', b.dataset.lang === S.lang);
   for (const b of document.querySelectorAll('[data-stance]')) b.setAttribute('aria-pressed', b.dataset.stance === S.stance);
@@ -1495,6 +1536,8 @@ $('home').addEventListener('click', e => {
     if ('new' in d) { openEditor({ id: uid(), name: '', prep: 10, created: Date.now(), seqs: [newSeq({ name: '' })] }, true); return; }
     if (d.qtype) { S.quick = { ...quick(), type: d.qtype }; pushSettings(); renderQuick(); return; }
     if (d.qk) { const q = quick(), v = q[d.qk], up = d.qd === '1', stp = d.qk === 'rounds' ? 1 : up ? (v < 20 ? 1 : v < 60 ? 5 : 15) : (v <= 20 ? 1 : v <= 60 ? 5 : 15); q[d.qk] = v + (up ? stp : -stp); S.quick = q; S.quick = quick(); pushSettings(); renderQuick(); return; }
+    if ('again' in d) { if (LAST) startRun(find(LAST.w.id) || LAST.w); return; }
+    if (d.qp) { const v = QP[+d.qp]; if (v) { S.quick = { ...quick(), ...v[1] }; pushSettings(); renderQuick(); } return; }
     if ('qgo' in d) { startRun(quickW()); return; }
     if ('qsave' in d) { const w = quickW(); const c = { ...w, id: uid(), created: Date.now(), name: w.name.replace('Timer rapide · ', '') + ' ' + w.seqs[0].rounds + ' × ' + fmt(w.seqs[0].work) }; putWorkout(c); setSel(c.id); renderHome(); toast('Ajoutée à Mes séances (onglet Séances)'); return; }
     if (d.stance) { S.stance = d.stance; pushSettings(); renderSettings(); return; }
@@ -1530,7 +1573,7 @@ $('home').addEventListener('click', e => {
   const c = e.target.closest('.card');
   if (c && c.dataset.sel) { setSel(c.dataset.sel); setTab('home'); renderHome(); window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
 });
-for (const k of ['voice', 'beeps', 'clap', 'half', 'five', 'stats', 'progs']) $('o-' + k).addEventListener('change', e => { S[k] = e.target.checked; pushSettings(); if (k === 'stats' || k === 'progs') renderHome(); });
+for (const k of ['voice', 'beeps', 'clap', 'half', 'five', 'stats', 'progs', 'mix', 'tips']) $('o-' + k).addEventListener('change', e => { S[k] = e.target.checked; pushSettings(); if (k === 'stats' || k === 'progs') renderHome(); if (k === 'mix') { audioMode(); if (S.mix && !hasAS) toast('Ton iPhone doit être sous iOS 17 ou plus récent pour garder la musique', 4000); } });
 $('o-vol').addEventListener('input', e => { S.vol = +e.target.value; $('o-vol-t').textContent = Math.round(S.vol * 100) + ' %'; });
 $('o-vol').addEventListener('change', () => pushSettings());
 
@@ -1550,6 +1593,10 @@ function toast(m, ms = 2400) { const t = $('toast'); t.textContent = m; t.hidden
 
 /* ---------- editor ---------- */
 let D = null, view = 'home';
+const TIPS = ['Respire par le nez, expire longuement par la bouche.', 'Bois une gorgée d\'eau.', 'Relâche les épaules et ouvre les mains.', 'Secoue les bras pour détendre les muscles.',
+  'Au prochain round : mains hautes, menton baissé.', 'Le jab ouvre tout : commence par lui.', 'Reste sur l\'avant des pieds, jamais à plat.', 'Expire à chaque coup que tu donnes.',
+  'Ramène toujours ta main au visage après la frappe.', 'Visualise ta prochaine combinaison.', 'Garde le rythme de ta respiration, ne la bloque pas.', 'Termine tes attaques par une défense ou un déplacement.',
+  'Tourne autour de ton adversaire plutôt que de reculer en ligne droite.', 'Plie légèrement les genoux, reste mobile.', 'Récupère debout, en marchant, pas assis.', 'Tête froide : précision avant puissance.'];
 const TABS = ['home', 'seances', 'progs', 'stats', 'reglages'];
 let tab = 'home'; try { const t = localStorage.getItem('boxe-tab'); if (TABS.includes(t)) tab = t; } catch (e) {}
 function setTab(t, keep) {
@@ -1813,6 +1860,8 @@ function saveEditor() {
 }
 
 const A = $('trk');
+const hasAS = 'audioSession' in navigator;
+function audioMode() { try { if (hasAS) navigator.audioSession.type = S.mix ? 'ambient' : 'playback'; } catch (e) {} }
 /* ---------- voice clips ---------- */
 const SR = 11025;
 const VOICE = { fr: null, en: null };
@@ -1931,9 +1980,11 @@ function render(w, opt = {}) {
   mix(SND.bell3, end, .8 * vol); say(end + 1.6, ['done']);
   ev.sort((a, b) => a.t - b.t);
   const h = new DataView(buf.buffer), str = (o, s) => { for (let i = 0; i < s.length; i++) h.setUint8(o + i, s.charCodeAt(i)); };
-  str(0, 'RIFF'); h.setUint32(4, 36 + 2 * N, true); str(8, 'WAVE'); str(12, 'fmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true);
-  h.setUint32(24, SR, true); h.setUint32(28, SR * 2, true); h.setUint16(32, 2, true); h.setUint16(34, 16, true); str(36, 'data'); h.setUint32(40, 2 * N, true);
-  return { P, seqs, ev, end, url: URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })), hasVoice: !!V };
+  // 8-bit PCM: half the size of 16-bit, same as the voice clips' own precision. Converted in place (write index never passes read index).
+  for (let i = 0; i < N; i++) { const v = d[i]; buf[44 + i] = v >= 32640 ? 255 : v <= -32768 ? 0 : ((v + 32768 + 128) >> 8); }
+  str(0, 'RIFF'); h.setUint32(4, 36 + N, true); str(8, 'WAVE'); str(12, 'fmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true);
+  h.setUint32(24, SR, true); h.setUint32(28, SR, true); h.setUint16(32, 1, true); h.setUint16(34, 8, true); str(36, 'data'); h.setUint32(40, N, true);
+  return { P, seqs, ev, end, url: URL.createObjectURL(new Blob([buf.subarray(0, 44 + N)], { type: 'audio/wav' })), hasVoice: !!V };
 }
 
 function testSound() {
@@ -1942,7 +1993,7 @@ function testSound() {
   const tr = render(w);
   if (!tr.hasVoice) toast(S.voice ? 'La voix n\'est pas encore chargée, réessaie dans un instant' : 'Annonces vocales désactivées');
   if (A.dataset.url) URL.revokeObjectURL(A.dataset.url);
-  A.src = tr.url; A.dataset.url = tr.url;
+  A.src = tr.url; A.dataset.url = tr.url; audioMode();
   A.play().catch(() => toast('Le son est bloqué : touche à nouveau le bouton'));
 }
 
@@ -1964,7 +2015,8 @@ function startRun(w, at) {
   try { tr = render(w); } catch (e) { toast('Impossible de préparer la séance : ' + e.message); return; }
   if (!tr.P.length) return;
   if (A.dataset.url) URL.revokeObjectURL(A.dataset.url);
-  R = { w: clone(w), ...tr, i: -1, done: false, last: null };
+  audioMode(); saveLast(w);
+  R = { w: clone(w), ...tr, i: -1, done: false, last: null, tipSeed: Math.floor(Math.random() * TIPS.length) };
   A.src = tr.url; A.dataset.url = tr.url;
   if (w.id !== 'quick') setSel(w.id);
   $('r-title').textContent = w.name;
@@ -1981,7 +2033,7 @@ function startRun(w, at) {
 function media(w) {
   if (!('mediaSession' in navigator)) return;
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: w.name, artist: 'Timer de boxe' });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: w.name, artist: 'BoxingTime' });
     navigator.mediaSession.setActionHandler('play', () => { A.play().catch(() => {}); });
     navigator.mediaSession.setActionHandler('pause', () => A.pause());
     navigator.mediaSession.setActionHandler('nexttrack', () => go(R ? R.i + 1 : 0));
@@ -2021,6 +2073,7 @@ function paint(force) {
     R.i = i; const x = phaseTxt(p);
     $('r-ph').textContent = x.ph; $('r-seq').textContent = x.seq || ''; $('r-round').textContent = x.round;
     R.cue = x.cue || ''; R.lastCue = null; $('r-next').textContent = nextTxt(i);
+    { const tp = $('r-tip'), on = S.tips && p.t !== 'work' && p.d >= 8; tp.hidden = !on; if (on) tp.textContent = TIPS[(i * 7 + (R.tipSeed || 0)) % TIPS.length]; }
     R.bars.forEach((b, k) => { b.classList.toggle('past', k < i); b.firstChild.style.width = '0'; });
     if (!A.paused) wake(true);
     run.classList.remove('flash'); void run.offsetWidth; run.classList.add('flash');
@@ -2072,7 +2125,7 @@ function finish() {
   { const H = hist(), st = streak(H), ps = progState(), inP = ps && R.w.id.startsWith('p:' + ps.pr.id + ':');
     $('r-log').textContent = 'Ajoutée à ton suivi · ' + (st > 1 ? st + ' jours de suite' : '1er jour de ta série') + (inP ? ` · programme ${ps.pr.name} : ${ps.n} / ${ps.total}` : ''); }
   R.done = true; clearInterval(tickT); run.dataset.ph = 'done'; run.classList.remove('paused');
-  for (const id of ['r-mid', 'r-bar', 'r-next', 'r-ctl']) $(id).hidden = true;
+  for (const id of ['r-mid', 'r-bar', 'r-next', 'r-ctl', 'r-tip']) $(id).hidden = true;
   $('r-done').hidden = false; $('r-total').textContent = '';
   const work = R.P.filter(p => p.t === 'work');
   $('r-stats').innerHTML = [[fmt(R.end), 'durée'], [work.length, 'rounds'], [fmt(total(work)), 'de travail'], ...(R.ev.length ? [[R.ev.length, 'combinaisons']] : [])].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
@@ -2108,8 +2161,20 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ---------- reload-safe state ---------- */
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ view, draft: view === 'edit' && D ? D : null, run: R && !R.done ? { w: R.w, ct: A.currentTime || 0 } : null }));
+function renderWelcome() {
+  for (const b of document.querySelectorAll('[data-wstance]')) b.setAttribute('aria-pressed', b.dataset.wstance === S.stance);
+  for (const b of document.querySelectorAll('[data-wlang]')) b.setAttribute('aria-pressed', b.dataset.wlang === S.lang);
+}
+$('welcome').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.wstance) { S.stance = b.dataset.wstance; pushSettings(); renderWelcome(); renderSettings(); }
+  else if (b.dataset.wlang) { if (S.lang !== b.dataset.wlang) { S.lang = b.dataset.wlang; pushSettings(); loadVoice(); } renderWelcome(); renderSettings(); }
+  else if (b.id === 'wl-test') testSound();
+  else if (b.id === 'wl-go') { S.welcomed = true; pushSettings(); $('welcome').hidden = true; A.pause(); }
+});
 function start(d) {
   d = d || {};
+  if (!S.welcomed && !mine().length && !Object.keys(L.h).length) { $('welcome').hidden = false; renderWelcome(); }
   renderSettings();
   if (d.draft && d.draft.w) { D = { w: norm(d.draft.w), isNew: !!d.draft.isNew, dirty: !!d.draft.dirty, open: d.draft.open || {} }; show('edit'); renderEditor(); }
   renderHome();

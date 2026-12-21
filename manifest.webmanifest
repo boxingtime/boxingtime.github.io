@@ -1,6 +1,6 @@
 {
- "name": "Timer de boxe",
- "short_name": "Timer boxe",
+ "name": "BoxingTime",
+ "short_name": "BoxingTime",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
