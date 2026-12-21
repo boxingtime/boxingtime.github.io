@@ -200,7 +200,7 @@ input::placeholder,textarea::placeholder{color:#77737f}
 .dlg-b{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:400px;width:100%;color:var(--ink)}
 .dlg-b p{font-size:18px;margin:0 0 18px;line-height:1.35}
 .dlg-a{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
-.run:not([hidden])~.toast{bottom:auto;top:calc(70px + env(safe-area-inset-top))}
+.run:not([hidden])~.toast{bottom:calc(118px + env(safe-area-inset-bottom))}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#141217;padding:12px 18px;border-radius:12px;font-weight:600;z-index:90;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.4);text-align:center}
 
 /* v2 */
@@ -347,6 +347,7 @@ body{background:var(--bg)}
 .hist li:first-child{border-top:0;padding-top:0}
 .hist b{font-weight:700;display:block}.hist small{color:var(--mute);font-size:13px}
 .hist .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tplall{width:100%;margin-top:12px}
 .more{background:none;border:0;color:var(--mute);font:600 14px var(--f);padding:10px 0 0;min-height:40px}
 /* programs */
 .pbar{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden}
@@ -417,7 +418,7 @@ details.grp .xfer,details.grp .ios{margin:0;border:0;background:none;padding:4px
 #home{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 #home .sec:first-of-type{padding-top:8px}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;background:rgba(20,19,24,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:6px calc(env(safe-area-inset-right) + 4px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 4px)}
-.tabbar button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#8d8996;font:600 11px/1.1 var(--f);padding:6px 0;min-height:52px;border-radius:12px}
+.tabbar button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#8d8996;font:600 12.5px/1.1 var(--f);padding:6px 0;min-height:52px;border-radius:12px}
 .tabbar button[hidden]{display:none}
 .tabbar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabbar button[aria-current=page]{color:#fff}
@@ -1456,12 +1457,14 @@ function cardHTML(w, tp, sel) {
         : `<button class="btn" data-edit="${id}">${I.edit}Modifier</button><button class="ib push" data-dup="${id}" aria-label="Dupliquer" title="Dupliquer">${I.copy}</button><button class="ib" data-del="${id}" aria-label="Supprimer" title="Supprimer">${I.trash}</button>`}
    </div></article>`;
 }
+let tplAll = false;
 function renderHome() {
   const m = mine(), sel = selected();
   $('hero').innerHTML = heroHTML(sel);
   $('mine').innerHTML = m.length ? `<div class="cards">${m.map(w => cardHTML(w, false, sel.id)).join('')}</div>`
     : `<div class="empty"><p>Pas encore de séance à toi. Crée-la de zéro, ou copie un modèle ci-dessous pour l'adapter.</p><button class="btn red" data-new>${I.plus}Nouvelle séance</button></div>`;
-  $('tpl').innerHTML = `<div class="cards">${T.map(w => cardHTML(w, true, sel.id)).join('')}</div>`;
+  const tv = tplAll ? T : T.filter((w, k) => k < 4 || w.id === sel.id);
+  $('tpl').innerHTML = `<div class="cards">${tv.map(w => cardHTML(w, true, sel.id)).join('')}</div>` + (T.length > 4 ? `<button class="btn tplall" data-tplall aria-expanded="${tplAll}">${tplAll ? 'Afficher moins de modèles' : `Voir les ${T.length} modèles`}</button>` : '');
   setTab(tab, true);
   renderStats(); renderProgs(); renderQuick(); renderLast();
 }
@@ -1566,6 +1569,7 @@ $('home').addEventListener('click', e => {
   if (b) {
     const d = b.dataset;
     if (d.tab && b.closest('.tabbar')) { setTab(d.tab); return; }
+    if ('tplall' in d) { tplAll = !tplAll; renderHome(); if (!tplAll) $('tpl').scrollIntoView({ block: 'start' }); return; }
     if (d.start) { const w = find(d.start); if (w) startRun(w); return; }
     if (d.edit) { const w = find(d.edit); if (w) isTpl(w.id) ? openEditor(copyOf(w), true) : openEditor(w, false); return; }
     if (d.copy) { const w = find(d.copy); if (!w) return; const c = copyOf(w); putWorkout(c); setSel(c.id); renderHome(); toast('Copiée dans Mes séances'); return; }
@@ -2100,14 +2104,14 @@ function phaseTxt(p) {
   const s = R.seqs[p.s];
   if (p.free || (p.t === 'prep' && s.mode === 'free') || (p.t === 'trans' && s.mode === 'free')) {
     const nx = R.P[R.P.indexOf(p) + 1], nxCue = nx && nx.t === 'work' ? nx.cue : '';
-    if (p.t === 'prep') return { ph: 'Prépare-toi', seq: s.name, round: s.repeat > 1 ? `Tour 1 / ${s.repeat}` : seqSum(s), cue: nxCue };
+    if (p.t === 'prep') return { ph: 'Prépare-toi', seq: s.name, round: 'Préparation', cue: nxCue };
     if (p.t === 'trans') return { ph: 'Repos', seq: 'Ensuite : ' + s.name, round: seqSum(s), cue: nxCue };
     const tour = p.n > 1 ? `Tour ${p.r} / ${p.n} · ` : '';
     if (p.t === 'work') return { ph: s.type === 'boxe' ? 'Effort' : typeName(s), seq: s.name, round: tour + `effort ${p.wi} / ${p.wn}`, cue: p.cue };
     return { ph: 'Pause', seq: s.name, round: nx && nx.t === 'work' ? `Ensuite : ${nx.n > 1 ? `tour ${nx.r}, ` : ''}effort ${nx.wi} / ${nx.wn}` : '', cue: nxCue };
   }
   const cueAt = r => { const q = R.P.find(x => x.t === 'work' && x.s === p.s && x.r === r); return q ? q.cue : ''; };
-  if (p.t === 'prep') return { ph: 'Prépare-toi', seq: s.name, round: `Round 1 / ${s.rounds}`, cue: cueAt(1) };
+  if (p.t === 'prep') return { ph: 'Prépare-toi', seq: s.name, round: s.rounds > 1 ? `Puis ${s.rounds} rounds` : 'Puis round unique', cue: cueAt(1) };
   if (p.t === 'work') return { ph: s.type === 'boxe' ? 'Travail' : typeName(s), seq: s.name, round: p.n > 1 ? `Round ${p.r} / ${p.n}` : 'Round unique', cue: p.cue };
   if (p.t === 'rest') return { ph: 'Repos', seq: s.name, round: `Prochain : round ${p.r + 1} / ${p.n}`, cue: cueAt(p.r + 1) };
   return { ph: 'Repos', seq: 'Ensuite : ' + s.name, round: seqSum(s), cue: cueAt(1) };
@@ -2129,7 +2133,7 @@ function paint(force) {
     R.i = i; const x = phaseTxt(p);
     $('r-ph').textContent = x.ph; $('r-seq').textContent = x.seq || ''; $('r-round').textContent = x.round;
     R.cue = x.cue || ''; R.lastCue = null; $('r-next').textContent = nextTxt(i);
-    { const tp = $('r-tip'), on = S.tips && p.t !== 'work' && p.d >= 8; tp.hidden = !on; if (on) tp.textContent = TIPS[(i * 7 + (R.tipSeed || 0)) % TIPS.length]; }
+    { const tp = $('r-tip'), on = S.tips && p.t !== 'work' && p.t !== 'prep' && p.d >= 8; tp.hidden = !on; if (on) tp.textContent = TIPS[(i * 7 + (R.tipSeed || 0)) % TIPS.length]; }
     R.bars.forEach((b, k) => { b.classList.toggle('past', k < i); b.firstChild.style.width = '0'; });
     if (!A.paused) wake(true);
     run.classList.remove('flash'); void run.offsetWidth; run.classList.add('flash');
