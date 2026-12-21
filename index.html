@@ -440,7 +440,7 @@ body:not(:has(#run:not([hidden]))) .toast{bottom:calc(92px + env(safe-area-inset
    <label class="sw"><input type="checkbox" id="o-voice"><span><b>Voix du coach</b><small>Rounds, repos, exercices et combinaisons</small></span><i></i></label>
    <div class="lang"><b>Langue du coach</b><div class="seg" role="group" aria-label="Langue du coach"><button type="button" data-lang="fr">Français</button><button type="button" data-lang="en">English (US)</button></div><small>Les combinaisons suivent la numérotation américaine : 1 jab, 2 direct, 3 crochet avant…</small></div>
    <div class="lang"><b>Ta garde</b><div class="seg" role="group" aria-label="Ta garde"><button type="button" data-stance="o">Droitier</button><button type="button" data-stance="s">Gaucher</button></div><small>Les numéros ne changent pas : 1 reste le jab, avec la main avant. L'écran t'indique quelle main frappe, gauche ou droite.</small></div>
-   <label class="sw"><input type="checkbox" id="o-mix"><span><b>Garder ma musique</b><small>Ta musique (Spotify, Apple Music…) continue pendant la séance, avec les annonces par-dessus. iOS 17 ou plus. À tester chez toi : dans ce mode, iOS peut couper les sons quand l'écran est verrouillé ou en mode silencieux. Si c'est le cas, désactive-le.</small></span><i></i></label>
+   <label class="sw"><input type="checkbox" id="o-mix"><span><b>Garder ma musique</b><small>Ta musique (Spotify, Apple Music…) continue, et les annonces et bips sont joués plus fort par-dessus. iOS 17 ou plus. Important : dans ce mode, iOS coupe les sons de l'app si le mode silencieux est activé ou si l'écran se verrouille. Coupe le mode silencieux et laisse l'écran allumé (l'app l'empêche de s'éteindre).</small></span><i></i></label>
    <label class="sw"><input type="checkbox" id="o-tips"><span><b>Conseils pendant le repos</b><small>Respiration, garde, récupération : un conseil s'affiche à chaque pause</small></span><i></i></label>
    <label class="sw"><input type="checkbox" id="o-beeps"><span><b>Bips 3, 2, 1</b><small>À la fin de chaque effort et de chaque repos</small></span><i></i></label>
    <label class="sw"><input type="checkbox" id="o-half"><span><b>Annonce de la mi-temps</b><small>À la moitié de chaque effort et de chaque repos (20 s et plus)</small></span><i></i></label>
@@ -1896,7 +1896,7 @@ const SND = {
 };
 
 function render(w, opt = {}) {
-  const { P, seqs } = build(w, true), V = (S.voice && VOICE[S.lang]) || null, vol = S.vol, lang = S.lang === 'en' ? 1 : 0;
+  const { P, seqs } = build(w, true), V = (S.voice && VOICE[S.lang]) || null, vol = S.vol * (S.mix ? 1.9 : 1), /* louder cues so they cut through the music */ lang = S.lang === 'en' ? 1 : 0;
   const end = total(P), N = Math.ceil((end + 4) * SR);
   const buf = new Uint8Array(44 + 2 * N), d = new Int16Array(buf.buffer, 44, N), ev = [];
   const mix = (src, at, g, isInt) => {
@@ -2026,7 +2026,7 @@ function startRun(w, at) {
   $('r-done').hidden = true; for (const id of ['r-mid', 'r-bar', 'r-next', 'r-ctl']) $(id).hidden = false;
   media(w);
   if (at) { const seek = () => { try { A.currentTime = clamp(at, 0, tr.end); } catch (e) {} paint(true); }; A.addEventListener('loadedmetadata', seek, { once: true }); A.load(); }
-  else { A.currentTime = 0; A.play().catch(() => { toast('Touche lecture pour démarrer'); }); wake(true); if (!S.lockTold) { S.lockTold = 1; pushSettings(); toast('Tu peux verrouiller ton iPhone : le son continue', 3800); } }
+  else { A.currentTime = 0; A.play().catch(() => { toast('Touche lecture pour démarrer'); }); wake(true); if (S.mix) toast('Mode musique : coupe le mode silencieux (bouton sur le côté de l\'iPhone) et garde l\'écran allumé, sinon iOS coupe les sons de l\'app', 6000); else if (!S.lockTold) { S.lockTold = 1; pushSettings(); toast('Tu peux verrouiller ton iPhone : le son continue', 3800); } }
   setPlay(); paint(true);
   clearInterval(tickT); tickT = setInterval(paint, 100);
 }
