@@ -373,13 +373,17 @@ body{background:var(--bg)}
 .q-st .ib{height:40px;min-width:0;min-height:0;width:auto;padding:0;border:0;background:none;display:grid;place-items:center}
 .q-st .ib[data-qd="-1"]{grid-area:m}.q-st .ib[data-qd="1"]{grid-area:p}
 .q-st .ib svg{width:20px;height:20px}
-.q-wh{height:120px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;border-radius:14px;outline-offset:2px;cursor:ns-resize;touch-action:pan-y;
- background:linear-gradient(transparent 40px,rgba(255,255,255,.09) 40px,rgba(255,255,255,.09) 80px,transparent 80px),var(--panel2);
+.q-wh{--ih:40px;height:calc(var(--ih)*3);overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;border-radius:14px;outline-offset:2px;cursor:ns-resize;touch-action:pan-y;
+ background:linear-gradient(transparent var(--ih),rgba(255,255,255,.09) var(--ih),rgba(255,255,255,.09) calc(var(--ih)*2),transparent calc(var(--ih)*2)),var(--panel2);
  -webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
 .q-wh::-webkit-scrollbar{display:none}
-.q-wh::before,.q-wh::after{content:"";display:block;height:40px}
-.q-it{height:40px;display:grid;place-items:center;scroll-snap-align:center;font:700 20px/1 var(--fd);color:var(--mute);font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none;transition:color .12s,font-size .12s}
+.q-wh::before,.q-wh::after{content:"";display:block;height:var(--ih)}
+.q-it{height:var(--ih);display:grid;place-items:center;scroll-snap-align:center;font:700 20px/1 var(--fd);color:var(--mute);font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none;transition:color .12s,font-size .12s}
 .q-it.on{color:var(--ink);font-size:26px;font-weight:800}
+.tf.w{display:block;border:0;background:none;overflow:visible;max-width:none}
+.tf.w.off{opacity:.35}.tf.off .q-wh{pointer-events:none}
+.crow .q-wh{--ih:32px}.crow .q-it{font-size:16px}.crow .q-it.on{font-size:20px}
+.blk .q-wh{--ih:34px}
 .r-log{text-align:center;margin:4px 0 18px;font-weight:600;opacity:.85}
 /* welcome, last, tips */
 .welcome{position:fixed;inset:0;z-index:60;background:rgba(8,8,10,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;padding:20px;overflow:auto}
@@ -1525,48 +1529,62 @@ function quickW() {
 }
 function renderQuick() {
   const q = quick(), P = build(quickW()).P;
-  const st = (k, label, v) => { const l = wList(k, v), f = x => k === 'rounds' ? x : fmt(x);
-    return `<div class="q-f"><span id="ql-${k}">${label}</span><div class="q-wh" data-wk="${k}" tabindex="0" role="spinbutton" aria-labelledby="ql-${k}" aria-valuenow="${v}" aria-valuetext="${f(v)}">${l.map(x => `<div class="q-it${x === v ? ' on' : ''}" data-v="${x}">${f(x)}</div>`).join('')}</div></div>`; };
+  const st = (k, label, v) => `<div class="q-f"><span>${label}</span>${wheel(k, v, label)}</div>`;
   $('quick').innerHTML = `<div class="chips pick" role="group" aria-label="Formats tout prêts">${QP.map(([l, v], k) => `<button type="button" class="chip" data-qp="${k}" aria-pressed="${v.type === q.type && v.rounds === q.rounds && v.work === q.work && v.rest === q.rest}">${l}</button>`).join('')}</div>
    <div class="chips" role="group" aria-label="Type d'exercice">${TYPES.map(t => `<button type="button" class="chip" data-qtype="${t.id}" aria-pressed="${q.type === t.id}"><i class="td" data-t="${t.id}"></i>${t.fr}</button>`).join('')}</div>
    <div class="q-row">${st('rounds', 'Rounds', q.rounds)}${st('work', 'Travail', q.work)}${st('rest', 'Repos', q.rest)}</div>
    <p class="note">${q.type === 'boxe' ? 'Rounds de boxe avec gong, annonces et bips.' : 'Un exercice différent de type ' + TY[q.type].fr.toLowerCase() + ' est annoncé à chaque round.'}</p>
    <div class="card-a"><button class="btn red" data-qgo>${I.play}Démarrer · ${fmt(total(P))}</button><button class="btn" data-qsave>Enregistrer comme séance</button></div>`;
-  initWheels();
 }
-const WIH = 40;
 function rng(a, b, s) { const o = []; for (let v = a; v <= b; v += s) o.push(v); return o; }
-const WVALS = { rounds: rng(1, 30, 1), work: [...rng(5, 60, 5), ...rng(75, 300, 15), ...rng(360, 600, 60)], rest: [0, ...rng(5, 60, 5), ...rng(75, 180, 15), 240, 300] };
-const wList = (k, v) => { const l = WVALS[k].slice(); if (!l.includes(v)) { l.push(v); l.sort((a, b) => a - b); } return l; };
-function syncWheels() { for (const w of document.querySelectorAll('#quick .q-wh')) { const i = [...w.children].findIndex(x => x.classList.contains('on')); if (i >= 0 && w.offsetParent) w.scrollTop = i * WIH; } }
+const WT = [...rng(5, 60, 5), ...rng(75, 300, 15), ...rng(360, 600, 60)], WR = [0, ...rng(5, 60, 5), ...rng(75, 180, 15), 240, 300];
+const WVALS = { rounds: rng(1, 50, 1), repeat: rng(1, 30, 1), work: WT, cw: WT, bd: WT, rest: WR, cr: WR, prep: WR, after: [...WR, ...rng(360, 600, 60)], warn: [0, 5, 10, 15, 20, 30, 45, 60], every: [...rng(3, 15, 1), ...rng(20, 60, 5)], bdur: rng(5, 30, 5) };
+const wList = (k, v) => { const l = (WVALS[k] || WT).slice(); if (!l.includes(v)) { l.push(v); l.sort((a, b) => a - b); } return l; };
+const wFmt = (k, x) => k === 'rounds' || k === 'repeat' ? String(x) : fmt(x);
+const wheel = (k, v, label, attrs = '') => `<div class="q-wh" data-wk="${k}" tabindex="0" role="spinbutton" aria-label="${label}" aria-valuenow="${v}" aria-valuetext="${wFmt(k, v)}"${attrs}>${wList(k, v).map(x => `<div class="q-it${x === v ? ' on' : ''}" data-v="${x}">${wFmt(k, x)}</div>`).join('')}</div>`;
+const wIH = w => (w.firstElementChild && w.firstElementChild.offsetHeight) || 40;
+const wIdx = w => clamp(Math.round(w.scrollTop / wIH(w)), 0, w.children.length - 1);
+function syncWheels(root, force) {
+  for (const w of (root || document).querySelectorAll('.q-wh')) {
+    if (w.dataset.ok && !force) continue; if (!w.offsetParent) continue;
+    const i = [...w.children].findIndex(x => x.classList.contains('on'));
+    if (i >= 0) w.scrollTop = i * wIH(w); w.dataset.ok = 1;
+  }
+}
 function quickMeta() {
   const q = quick();
   for (const b of document.querySelectorAll('#quick [data-qp]')) { const v = QP[+b.dataset.qp][1]; b.setAttribute('aria-pressed', v.type === q.type && v.rounds === q.rounds && v.work === q.work && v.rest === q.rest); }
   const g = document.querySelector('#quick [data-qgo]'); if (g) g.innerHTML = `${I.play}Démarrer · ${fmt(total(build(quickW()).P))}`;
 }
-function initWheels() {
-  for (const w of document.querySelectorAll('#quick .q-wh')) {
-    const items = [...w.children], k = w.dataset.wk;
-    let tm = 0, raf = 0;
-    const idx = () => clamp(Math.round(w.scrollTop / WIH), 0, items.length - 1);
-    const settle = () => {
-      const it = items[idx()], v = +it.dataset.v;
-      w.setAttribute('aria-valuenow', v); w.setAttribute('aria-valuetext', it.textContent);
-      if (v === quick()[k]) return;
-      S.quick = { ...quick(), [k]: v }; S.quick = quick(); pushSettings(); quickMeta();
-    };
-    w.addEventListener('scroll', () => {
-      if (!raf) raf = requestAnimationFrame(() => { raf = 0; const i = idx(); items.forEach((x, j) => x.classList.toggle('on', j === i)); });
-      clearTimeout(tm); tm = setTimeout(settle, 160);
-    }, { passive: true });
-    w.addEventListener('click', e => { const it = e.target.closest('.q-it'); if (it) w.scrollTo({ top: items.indexOf(it) * WIH, behavior: 'smooth' }); });
-    w.addEventListener('keydown', e => {
-      const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!d) return;
-      e.preventDefault(); w.scrollTo({ top: clamp(idx() + d, 0, items.length - 1) * WIH, behavior: 'smooth' });
-    });
-  }
-  syncWheels();
+function wSettle(w) {
+  if (!w.isConnected || !w.offsetParent) return;
+  const it = w.children[wIdx(w)]; if (!it) return;
+  const v = +it.dataset.v, k = w.dataset.wk;
+  [...w.children].forEach(x => x.classList.toggle('on', x === it));
+  w.setAttribute('aria-valuenow', v); w.setAttribute('aria-valuetext', it.textContent);
+  if (w.closest('#quick')) { if (v === quick()[k]) return; S.quick = { ...quick(), [k]: v }; S.quick = quick(); pushSettings(); quickMeta(); return; }
+  const box = w.closest('.tf'); if (!box || !D) return;
+  if (box.classList.contains('off')) { syncWheels(box, true); return; }
+  if (v === getV(box)) return;
+  setVal(box, v); refreshAdv();
 }
+document.addEventListener('scroll', e => {
+  const w = e.target; if (!w.classList || !w.classList.contains('q-wh')) return;
+  if (!w._raf) w._raf = requestAnimationFrame(() => { w._raf = 0; const i = wIdx(w); [...w.children].forEach((x, j) => x.classList.toggle('on', j === i)); });
+  clearTimeout(w._tm); w._tm = setTimeout(() => wSettle(w), 160);
+}, true);
+document.addEventListener('click', e => {
+  const it = e.target.closest && e.target.closest('.q-it'); if (!it) return;
+  const w = it.parentNode; if (w.closest('.tf.off')) return;
+  w.scrollTo({ top: [...w.children].indexOf(it) * wIH(w), behavior: 'smooth' });
+});
+document.addEventListener('keydown', e => {
+  const w = e.target; if (!w.classList || !w.classList.contains('q-wh') || w.closest('.tf.off')) return;
+  const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!d) return;
+  e.preventDefault(); w.scrollTo({ top: clamp(wIdx(w) + d, 0, w.children.length - 1) * wIH(w), behavior: 'smooth' });
+});
+for (const id of ['home', 'edit']) new MutationObserver(() => requestAnimationFrame(() => syncWheels($(id)))).observe($(id), { childList: true, subtree: true });
+document.addEventListener('toggle', e => { if (e.target.open) requestAnimationFrame(() => syncWheels(e.target, true)); }, true);
 let LAST = null; try { LAST = JSON.parse(localStorage.getItem('boxe-last')); if (LAST && LAST.w) LAST.w = norm(LAST.w); else LAST = null; } catch (e) { LAST = null; }
 function saveLast(w) { LAST = { w: clone(w), at: Date.now() }; try { localStorage.setItem('boxe-last', JSON.stringify(LAST)); } catch (e) {} }
 function renderLast() {
@@ -1691,10 +1709,10 @@ function setTab(t, keep) {
   const changed = t !== tab; tab = t; $('home').dataset.tab = t;
   for (const b of document.querySelectorAll('.tabbar [data-tab]')) { b.hidden = (b.dataset.tab === 'stats' && !S.stats) || (b.dataset.tab === 'progs' && !S.progs); if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
   try { localStorage.setItem('boxe-tab', t); } catch (e) {}
-  if (t === 'home') requestAnimationFrame(syncWheels);
+  requestAnimationFrame(() => syncWheels($('home'), true));
   if (changed && !keep) window.scrollTo(0, 0);
 }
-function show(v) { view = v; $('home').hidden = v !== 'home'; $('edit').hidden = v !== 'edit'; }
+function show(v) { view = v; $('home').hidden = v !== 'home'; $('edit').hidden = v !== 'edit'; requestAnimationFrame(() => syncWheels($(v), true)); }
 function parseT(str) {
   str = String(str).trim(); if (!str) return 0;
   if (/[:.,'h ]/.test(str)) { const [m, s] = str.split(/[:.,'h ]+/); return (parseInt(m, 10) || 0) * 60 + (parseInt(s, 10) || 0); }
@@ -1702,7 +1720,7 @@ function parseT(str) {
   return str.length <= 2 ? n : Math.floor(n / 100) * 60 + n % 100;
 }
 const isCount = k => k === 'rounds' || k === 'repeat';
-const tf = (k, v, id, label, off, r) => `<div class="tf${off ? ' off' : ''}" data-k="${k}"${r != null ? ` data-r="${r}"` : ''}><button type="button" class="tf-b" data-d="-1" aria-label="${label} : moins"${off ? ' disabled' : ''}>${I.minus}</button><input id="${id}" inputmode="decimal" autocomplete="off" value="${isCount(k) ? v : fmt(v)}" aria-label="${label}"${off ? ' disabled' : ''}><button type="button" class="tf-b" data-d="1" aria-label="${label} : plus"${off ? ' disabled' : ''}>${I.plus}</button></div>`;
+const tf = (k, v, id, label, off, r) => `<div class="tf w${off ? ' off' : ''}" data-k="${k}"${r != null ? ` data-r="${r}"` : ''}>${wheel(k, v, label, ` id="${id}"`)}</div>`;
 function customHTML(s) {
   if (!s.custom) return '';
   const p = 's-' + esc(s.id) + '-';
@@ -1824,7 +1842,7 @@ function setVal(box, v) {
   v = clamp(Math.round(v), ...LIM[k]);
   if (k === 'bd') s.blocks[+box.dataset.r].d = v;
   else if (k === 'cw' || k === 'cr') s.custom[+box.dataset.r][k === 'cw' ? 'work' : 'rest'] = v; else o[k] = v;
-  box.querySelector('input').value = isCount(k) ? v : fmt(v);
+  { const inp = box.querySelector('input'); if (inp) inp.value = isCount(k) ? v : fmt(v); }
   if (k === 'rounds' && s && s.custom) {
     while (s.custom.length < v) s.custom.push({ ...s.custom[s.custom.length - 1] });
     s.custom.length = v; $('s-' + s.id + '-cbox').innerHTML = customHTML(s);
