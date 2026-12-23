@@ -373,6 +373,13 @@ body{background:var(--bg)}
 .q-st .ib{height:40px;min-width:0;min-height:0;width:auto;padding:0;border:0;background:none;display:grid;place-items:center}
 .q-st .ib[data-qd="-1"]{grid-area:m}.q-st .ib[data-qd="1"]{grid-area:p}
 .q-st .ib svg{width:20px;height:20px}
+.q-wh{height:120px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;border-radius:14px;outline-offset:2px;cursor:ns-resize;touch-action:pan-y;
+ background:linear-gradient(transparent 40px,rgba(255,255,255,.09) 40px,rgba(255,255,255,.09) 80px,transparent 80px),var(--panel2);
+ -webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.q-wh::-webkit-scrollbar{display:none}
+.q-wh::before,.q-wh::after{content:"";display:block;height:40px}
+.q-it{height:40px;display:grid;place-items:center;scroll-snap-align:center;font:700 20px/1 var(--fd);color:var(--mute);font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none;transition:color .12s,font-size .12s}
+.q-it.on{color:var(--ink);font-size:26px;font-weight:800}
 .r-log{text-align:center;margin:4px 0 18px;font-weight:600;opacity:.85}
 /* welcome, last, tips */
 .welcome{position:fixed;inset:0;z-index:60;background:rgba(8,8,10,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;padding:20px;overflow:auto}
@@ -1518,12 +1525,47 @@ function quickW() {
 }
 function renderQuick() {
   const q = quick(), P = build(quickW()).P;
-  const st = (k, label, v) => `<div class="q-f"><span>${label}</span><div class="q-st"><button type="button" class="ib" data-qk="${k}" data-qd="-1" aria-label="${label} : moins">${I.minus}</button><b>${k === 'rounds' ? v : fmt(v)}</b><button type="button" class="ib" data-qk="${k}" data-qd="1" aria-label="${label} : plus">${I.plus}</button></div></div>`;
+  const st = (k, label, v) => { const l = wList(k, v), f = x => k === 'rounds' ? x : fmt(x);
+    return `<div class="q-f"><span id="ql-${k}">${label}</span><div class="q-wh" data-wk="${k}" tabindex="0" role="spinbutton" aria-labelledby="ql-${k}" aria-valuenow="${v}" aria-valuetext="${f(v)}">${l.map(x => `<div class="q-it${x === v ? ' on' : ''}" data-v="${x}">${f(x)}</div>`).join('')}</div></div>`; };
   $('quick').innerHTML = `<div class="chips pick" role="group" aria-label="Formats tout prêts">${QP.map(([l, v], k) => `<button type="button" class="chip" data-qp="${k}" aria-pressed="${v.type === q.type && v.rounds === q.rounds && v.work === q.work && v.rest === q.rest}">${l}</button>`).join('')}</div>
    <div class="chips" role="group" aria-label="Type d'exercice">${TYPES.map(t => `<button type="button" class="chip" data-qtype="${t.id}" aria-pressed="${q.type === t.id}"><i class="td" data-t="${t.id}"></i>${t.fr}</button>`).join('')}</div>
    <div class="q-row">${st('rounds', 'Rounds', q.rounds)}${st('work', 'Travail', q.work)}${st('rest', 'Repos', q.rest)}</div>
    <p class="note">${q.type === 'boxe' ? 'Rounds de boxe avec gong, annonces et bips.' : 'Un exercice différent de type ' + TY[q.type].fr.toLowerCase() + ' est annoncé à chaque round.'}</p>
    <div class="card-a"><button class="btn red" data-qgo>${I.play}Démarrer · ${fmt(total(P))}</button><button class="btn" data-qsave>Enregistrer comme séance</button></div>`;
+  initWheels();
+}
+const WIH = 40;
+function rng(a, b, s) { const o = []; for (let v = a; v <= b; v += s) o.push(v); return o; }
+const WVALS = { rounds: rng(1, 30, 1), work: [...rng(5, 60, 5), ...rng(75, 300, 15), ...rng(360, 600, 60)], rest: [0, ...rng(5, 60, 5), ...rng(75, 180, 15), 240, 300] };
+const wList = (k, v) => { const l = WVALS[k].slice(); if (!l.includes(v)) { l.push(v); l.sort((a, b) => a - b); } return l; };
+function syncWheels() { for (const w of document.querySelectorAll('#quick .q-wh')) { const i = [...w.children].findIndex(x => x.classList.contains('on')); if (i >= 0 && w.offsetParent) w.scrollTop = i * WIH; } }
+function quickMeta() {
+  const q = quick();
+  for (const b of document.querySelectorAll('#quick [data-qp]')) { const v = QP[+b.dataset.qp][1]; b.setAttribute('aria-pressed', v.type === q.type && v.rounds === q.rounds && v.work === q.work && v.rest === q.rest); }
+  const g = document.querySelector('#quick [data-qgo]'); if (g) g.innerHTML = `${I.play}Démarrer · ${fmt(total(build(quickW()).P))}`;
+}
+function initWheels() {
+  for (const w of document.querySelectorAll('#quick .q-wh')) {
+    const items = [...w.children], k = w.dataset.wk;
+    let tm = 0, raf = 0;
+    const idx = () => clamp(Math.round(w.scrollTop / WIH), 0, items.length - 1);
+    const settle = () => {
+      const it = items[idx()], v = +it.dataset.v;
+      w.setAttribute('aria-valuenow', v); w.setAttribute('aria-valuetext', it.textContent);
+      if (v === quick()[k]) return;
+      S.quick = { ...quick(), [k]: v }; S.quick = quick(); pushSettings(); quickMeta();
+    };
+    w.addEventListener('scroll', () => {
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; const i = idx(); items.forEach((x, j) => x.classList.toggle('on', j === i)); });
+      clearTimeout(tm); tm = setTimeout(settle, 160);
+    }, { passive: true });
+    w.addEventListener('click', e => { const it = e.target.closest('.q-it'); if (it) w.scrollTo({ top: items.indexOf(it) * WIH, behavior: 'smooth' }); });
+    w.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!d) return;
+      e.preventDefault(); w.scrollTo({ top: clamp(idx() + d, 0, items.length - 1) * WIH, behavior: 'smooth' });
+    });
+  }
+  syncWheels();
 }
 let LAST = null; try { LAST = JSON.parse(localStorage.getItem('boxe-last')); if (LAST && LAST.w) LAST.w = norm(LAST.w); else LAST = null; } catch (e) { LAST = null; }
 function saveLast(w) { LAST = { w: clone(w), at: Date.now() }; try { localStorage.setItem('boxe-last', JSON.stringify(LAST)); } catch (e) {} }
@@ -1649,6 +1691,7 @@ function setTab(t, keep) {
   const changed = t !== tab; tab = t; $('home').dataset.tab = t;
   for (const b of document.querySelectorAll('.tabbar [data-tab]')) { b.hidden = (b.dataset.tab === 'stats' && !S.stats) || (b.dataset.tab === 'progs' && !S.progs); if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
   try { localStorage.setItem('boxe-tab', t); } catch (e) {}
+  if (t === 'home') requestAnimationFrame(syncWheels);
   if (changed && !keep) window.scrollTo(0, 0);
 }
 function show(v) { view = v; $('home').hidden = v !== 'home'; $('edit').hidden = v !== 'edit'; }
